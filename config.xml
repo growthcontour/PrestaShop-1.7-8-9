@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+	<name>growthcontour</name>
+	<displayName><![CDATA[Growth Contour]]></displayName>
+	<version><![CDATA[2.5.0]]></version>
+	<description><![CDATA[Connects the shop to Growth Contour: orders, statuses, abandoned carts, order source (UTM), catalog, reviews and customers.]]></description>
+	<author><![CDATA[Growth Contour]]></author>
+	<tab><![CDATA[administration]]></tab>
+	<is_configurable>1</is_configurable>
+	<need_instance>0</need_instance>
+	<limited_countries></limited_countries>
+</module>

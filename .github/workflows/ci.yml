@@ -1,0 +1,56 @@
+name: Get Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Введіть RESET щоб підтвердити повне стирання історії'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.inputs.confirm == 'RESET'
+
+    steps:
+      - name: Checkout (повна історія)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Визначити поточну гілку
+        id: branch
+        run: echo "name=${GITHUB_REF#refs/heads/}" >> "$GITHUB_OUTPUT"
+
+      - name: Стерти все і залити файли заново
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          set -euo pipefail
+          echo "Branch: $BRANCH"
+
+          # 1. Бекап усіх файлів, крім .git
+          tar --exclude='./.git' -cf /tmp/files.tar .
+
+          # 2. Видалити ВСЕ разом із .git (усю історію)
+          find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
+          # 3. Новий git-репозиторій з тією ж назвою гілки
+          git init -b "$BRANCH"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name  "github-actions[bot]"
+
+          # 4. Повернути файли
+          tar -xf /tmp/files.tar -C .
+
+          # 5. Коміт + force push
+          git add -A
+          git commit -m "Fresh start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force --set-upstream origin "$BRANCH"
